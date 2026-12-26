@@ -101,6 +101,11 @@ async function handleEnquiry(request, env, url) {
   // Read the body, capped.
   let form;
   try {
+    // Checked before reading, so an oversized body is refused instead of being
+    // pulled into memory first. The length check after it still stands: a
+    // request can arrive chunked with no Content-Length at all.
+    const declared = parseInt(request.headers.get("Content-Length") || "0", 10);
+    if (declared > MAX_BODY) return fail(url, "That was too long to send. Email it to me instead.");
     const raw = await request.text();
     if (raw.length > MAX_BODY) return fail(url, "That was too long to send. Email it to me instead.");
     form = new URLSearchParams(raw);
@@ -266,8 +271,21 @@ async function handleAdmin(request, env, url) {
     return html(renderOne(JSON.parse(raw)));
   }
 
-  const list = await env.ENQUIRIES.list({ prefix: "sub:", limit: 200 });
-  const rows = list.keys.reverse();
+  /* KV lists keys lexically, and these keys start with the timestamp, so the
+     newest submission is at the END of the list. One list() with a limit would
+     therefore return the OLDEST page and silently hide every recent enquiry,
+     which is the worst way for this page to fail: it would look like nobody
+     had been in touch. Read the whole prefix, then reverse. The page cap is
+     20,000 keys, which is years of submissions. */
+  const rows = [];
+  let cursor;
+  for (let page = 0; page < 20; page++) {
+    const list = await env.ENQUIRIES.list({ prefix: "sub:", limit: 1000, cursor });
+    rows.push(...list.keys);
+    if (list.list_complete) break;
+    cursor = list.cursor;
+  }
+  rows.reverse();
   return html(renderList(rows));
 }
 
@@ -284,22 +302,36 @@ function basicAuthPassword(request) {
   }
 }
 
+/* The address came from a stranger's form. The validator allows ? and &,
+   which in a mailto URL start the header fields, so an address like
+   a@b.com?bcc=them@example.com turns a click on this link into a prefilled
+   email to somebody else. Percent-encoding the address closes that: it is a
+   recipient here, never a query string. */
+function mailto(address) {
+  const value = String(address == null ? "" : address);
+  return value ? `mailto:${encodeURIComponent(value)}` : "";
+}
+
 function renderList(rows) {
+  const shown = rows.slice(0, 300);
   const body = rows.length === 0
     ? "<p>Nothing yet.</p>"
     : `<table>
         <tr><th>When</th><th>Form</th><th>Name</th><th>Email</th></tr>
-        ${rows.map(k => {
+        ${shown.map(k => {
           const m = k.metadata || {};
           return `<tr>
             <td><a href="/admin/${encodeURIComponent(k.name)}">${esc(fmtDate(m.received))}</a></td>
             <td>${esc(m.kind || "")}</td>
             <td>${esc(m.name || "")}</td>
-            <td><a href="mailto:${esc(m.email || "")}">${esc(m.email || "")}</a></td>
+            <td><a href="${esc(mailto(m.email))}">${esc(m.email || "")}</a></td>
           </tr>`;
         }).join("")}
       </table>`;
-  return page("Enquiries", `<h1>Enquiries</h1><p class="fine">${rows.length} stored. Newest first.</p>${body}`);
+  const note = rows.length > shown.length
+    ? `${rows.length} stored, showing the newest ${shown.length}.`
+    : `${rows.length} stored. Newest first.`;
+  return page("Enquiries", `<h1>Enquiries</h1><p class="fine">${note}</p>${body}`);
 }
 
 function renderOne(rec) {
@@ -312,7 +344,7 @@ function renderOne(rec) {
     <p class="fine"><a href="/admin">Back to all</a></p>
     <h1>${esc(rec.name)}</h1>
     <p class="fine">${esc(rec.kind)} form &middot; ${esc(fmtDate(rec.received))} &middot;
-       <a href="mailto:${esc(rec.email)}">${esc(rec.email)}</a>
+       <a href="${esc(mailto(rec.email))}">${esc(rec.email)}</a>
        ${rec.country ? "&middot; " + esc(rec.country) : ""}</p>
     <table>${fields}</table>`);
 }
