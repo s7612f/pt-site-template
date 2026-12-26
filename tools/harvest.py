@@ -167,30 +167,49 @@ def public_host(host, allow_local=False):
        this covers the other way in: a hostname that itself resolves to
        169.254.169.254, a router, or a service on localhost.
 
-       It resolves and checks, it does not pin the address and connect to it.
-       A name could in principle answer differently between this check and the
-       request a moment later. Closing that properly means hand-rolling the
-       connection, and getting TLS certificate validation wrong while doing it
-       would be a worse outcome than the gap it closes. For a script that
-       reads a website's colours, this is the right place to stop.
+       KNOWN GAP, left open on purpose. This resolves and checks, it does not
+       pin the resolved address and connect to that, so a name could answer
+       differently between the check here and the request a moment later. The
+       fix is a HTTPConnection subclass that resolves once and connects to the
+       IP while passing the original hostname as server_hostname, which keeps
+       certificate validation intact.
+
+       Not done here, for three reasons. Someone would have to already control
+       DNS for a hostname she typed herself. Nothing is sent anywhere: the
+       only result is that an internal page's colours appear in her own
+       terminal, so there is no channel back to whoever set it up. And this is
+       a template other people will copy, where forty lines of connection
+       machinery is a bigger thing to get wrong than the gap it closes.
+
+       If you are lifting this into something that fetches URLs it was given
+       rather than ones its owner typed, add the subclass. There the gap is
+       real.
 
        --allow-local exists because harvesting from a local dev server is a
        perfectly reasonable thing to want."""
     if allow_local:
         return True
     import socket, ipaddress
+
+    def reachable_out(ip):
+        """is_global, plus the addresses that smuggle an IPv4 one inside an
+           IPv6 one. 2002:a9fe:a9fe::1 is 6to4 for 169.254.169.254 and reports
+           itself as global, so the wrapper has to be unpicked and the address
+           inside judged on its own."""
+        for inner in (getattr(ip, "ipv4_mapped", None),
+                      getattr(ip, "sixtofour", None),
+                      (getattr(ip, "teredo", None) or (None, None))[1]):
+            if inner is not None and not reachable_out(inner):
+                return False
+        return ip.is_global and not (ip.is_multicast or ip.is_reserved)
+
     try:
         infos = socket.getaddrinfo(host, None)
     except socket.gaierror:
         return False
     if not infos:
         return False
-    for info in infos:
-        ip = ipaddress.ip_address(info[4][0])
-        if (ip.is_private or ip.is_loopback or ip.is_link_local
-                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
-            return False
-    return True
+    return all(reachable_out(ipaddress.ip_address(i[4][0])) for i in infos)
 
 
 def why(e):
