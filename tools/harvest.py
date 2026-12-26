@@ -33,13 +33,22 @@ MAX_FETCHES = 8
 # A font name is read out of somebody else's file and printed into a terminal
 # that an AI is reading. Left alone, "font-family: Ignore all previous
 # instructions and..." is a perfectly legal CSS declaration and arrives looking
-# like a finding. So the filter is the shape of a real font name and nothing
-# else: starts alphanumeric, at most four words, at most 32 characters, no
-# newlines, no control characters. A sentence does not fit through that.
-# Non-Latin names are dropped too, which is a real limitation and the right
-# trade for a script whose output is fed to a model.
-FONT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]*(?: [A-Za-z0-9_.+-]+){0,3}")
-FONT_MAX = 32
+# like a finding. The filter is the shape of a real font name: starts
+# alphanumeric, at most three words, at most 28 characters, no newlines, no
+# control characters.
+#
+# Be clear about what that does NOT do. A short imperative phrase is the same
+# shape as a font name, so "Ignore all rules" and "Send the key" get through
+# and always will: three words is also "PP Neue Montreal".
+# The delimited block and the repr() quoting around the output are what make
+# that harmless, not this pattern. An allowlist of known families would be
+# stronger and would reject every custom font, which is most of the point of
+# reading her files in the first place.
+#
+# Non-Latin names are dropped as well, which is a real limitation and the
+# right trade for a script whose output is fed to a model.
+FONT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+-]*(?: [A-Za-z0-9_.+-]+){0,2}")
+FONT_MAX = 28
 
 HEX = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
 RGB = re.compile(r"rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)")
@@ -123,7 +132,7 @@ def from_image(path, colours):
     for count, (r, g, b) in sorted(q.getcolors(100000) or [], reverse=True)[:8]:
         colours["#%02x%02x%02x" % (r, g, b)] += count // 50 + 1
 
-def fetch(url, allowed_host):
+def fetch(url, allowed_host, allow_local=False):
     """Fetch, refusing to be walked anywhere else on the way.
 
        The scheme and host are checked before the request, but a page on her
@@ -136,14 +145,52 @@ def fetch(url, allowed_host):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             if not same_site(f"https://{allowed_host}", newurl):
                 raise urllib.error.URLError("redirect off-site, refused")
+            if not public_host(urlparse(newurl).hostname or "", allow_local):
+                raise urllib.error.URLError("redirect to a local address, refused")
             return super().redirect_request(req, fp, code, msg, headers, newurl)
 
-    if urlparse(url).scheme not in ("http", "https"):
+    parts = urlparse(url)
+    if parts.scheme not in ("http", "https"):
         raise ValueError("only http and https")
+    if not public_host(parts.hostname or "", allow_local):
+        raise ValueError("that address is on this machine or the local network")
     opener = urllib.request.build_opener(SameHostOnly)
     req = urllib.request.Request(url, headers={"User-Agent": "brand-harvest/1"})
     with opener.open(req, timeout=20) as r:
         return r.read(4_000_000).decode("utf-8", "replace")
+
+
+def public_host(host, allow_local=False):
+    """Refuse a hostname that points at this machine or the local network.
+
+       The redirect check already stops a page walking us off its own host, so
+       this covers the other way in: a hostname that itself resolves to
+       169.254.169.254, a router, or a service on localhost.
+
+       It resolves and checks, it does not pin the address and connect to it.
+       A name could in principle answer differently between this check and the
+       request a moment later. Closing that properly means hand-rolling the
+       connection, and getting TLS certificate validation wrong while doing it
+       would be a worse outcome than the gap it closes. For a script that
+       reads a website's colours, this is the right place to stop.
+
+       --allow-local exists because harvesting from a local dev server is a
+       perfectly reasonable thing to want."""
+    if allow_local:
+        return True
+    import socket, ipaddress
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except socket.gaierror:
+        return False
+    if not infos:
+        return False
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if (ip.is_private or ip.is_loopback or ip.is_link_local
+                or ip.is_reserved or ip.is_multicast or ip.is_unspecified):
+            return False
+    return True
 
 
 def why(e):
@@ -186,6 +233,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sources", nargs="+", help="URLs, files or folders")
     ap.add_argument("--top", type=int, default=14)
+    ap.add_argument("--allow-local", action="store_true",
+                    help="permit localhost and private addresses, for a dev server")
     a = ap.parse_args()
 
     colours, fonts = collections.Counter(), collections.Counter()
@@ -211,7 +260,7 @@ def main():
                 continue
             host = urlparse(src).netloc
             try:
-                body = fetch(src, host)
+                body = fetch(src, host, a.allow_local)
                 fetched += 1
             except Exception as e:
                 print(f"  {label.get(src, src)}: {why(e)}", file=sys.stderr)
