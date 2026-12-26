@@ -1,0 +1,52 @@
+// Cloudflare Worker config. One Worker serves the static files AND handles the
+// forms, which is why there is no separate API to deploy or keep in sync.
+//
+// Replace every {{PLACEHOLDER}}. The two IDs have to come from your own
+// account, they cannot be guessed: see AGENTS.md for the commands that
+// produce them.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+
+  "name": "{{WORKER_NAME}}",
+  "account_id": "{{CLOUDFLARE_ACCOUNT_ID}}",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-09-20",
+
+  // No <name>.<subdomain>.workers.dev URL. The site answers on its own domain
+  // and nowhere else, so there is no second address serving the same forms.
+  "workers_dev": false,
+
+  // Custom domains, not routes. The zone must be in THIS account: a Worker
+  // cannot take a custom domain on a zone that belongs to another account,
+  // which is the single most common reason a deploy like this fails.
+  // Cloudflare creates the DNS records itself. Delete the www line if you do
+  // not want it; the worker redirects www to the apex.
+  "routes": [
+    { "pattern": "{{DOMAIN}}", "custom_domain": true },
+    { "pattern": "www.{{DOMAIN}}", "custom_domain": true }
+  ],
+
+  // Cloudflare's own mail sender. destination_address pins it to one verified
+  // address, so even if the worker were tricked into sending, there is nowhere
+  // else for the mail to go. No third party provider, no API key, no bill.
+  // This address must be Verified in Email Routing first or the deploy fails.
+  "send_email": [
+    { "name": "NOTIFY", "destination_address": "{{EMAIL}}" }
+  ],
+
+  // Where submissions are stored. id comes from `wrangler kv namespace create`.
+  "kv_namespaces": [
+    { "binding": "ENQUIRIES", "id": "{{KV_NAMESPACE_ID}}" }
+  ],
+
+  // The static site. run_worker_first is essential: without it Cloudflare
+  // serves assets before the worker ever runs, and /api/enquiry 404s because
+  // there is no file at that path.
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  }
+}

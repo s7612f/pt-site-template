@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sent &mdash; {{SITE_NAME}}</title>
+<meta name="theme-color" content="#101010">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+
+<main id="content">
+  <a href="index.html"><img class="mark" src="assets/brand/wordmark.svg" alt="{{SHORT_NAME}}" width="300" height="55"></a>
+  <span class="under">Sent</span>
+
+  <!-- This page is both the success page and the failure page. The worker
+       redirects here with ?error=... when it would not take the form, and
+       js/thanks.js swaps which block is shown. One page, so a refused form
+       never loses the brand or leaves someone on a bare error screen. -->
+  <div id="error" class="err" hidden></div>
+
+  <div id="ok">
+    <h1>Got it.</h1>
+    <p>I read everything that comes in and reply myself. If you filled in the long form, give me a couple of days and you will get a proper answer back rather than a quick one.</p>
+    <p>If it is urgent, <a href="https://wa.me/{{WHATSAPP_NUMBER}}" rel="noopener">WhatsApp me</a>.</p>
+    <nav aria-label="Links" class="mt-2">
+      <a class="row" href="index.html">
+        <span class="label">Back</span><span class="meta">{{DOMAIN}}</span>
+      </a>
+      <a class="row" href="https://instagram.com/{{INSTAGRAM_HANDLE}}" rel="me noopener">
+        <span class="label">Instagram</span><span class="meta">@{{INSTAGRAM_HANDLE}}</span>
+      </a>
+    </nav>
+  </div>
+</main>
+
+<footer>
+  <span class="fine"><a href="index.html">{{SITE_NAME}}</a> &nbsp;&middot;&nbsp; <a href="privacy.html">Privacy</a></span>
+</footer>
+
+<script src="js/thanks.js" defer></script>
+
+</body>
+</html>

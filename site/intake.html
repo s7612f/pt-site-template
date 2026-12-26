@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Intake &mdash; {{SITE_NAME}}</title>
+<meta name="description" content="The long form. Fifteen minutes, and you get a proper answer back.">
+<meta name="theme-color" content="#101010">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://{{DOMAIN}}/intake.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip</a>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+
+<main id="content">
+  <a href="index.html"><img class="mark" src="assets/brand/wordmark.svg" alt="{{SHORT_NAME}}" width="300" height="55"></a>
+  <span class="under">Intake</span>
+
+  <h1>The long form.</h1>
+  <p>This takes about fifteen minutes. Nothing here is compulsory except your name, your email and the tick box at the end, so skip anything you would rather not answer and send it anyway.</p>
+  <p class="fine">In a hurry? The <a href="enquiry.html">short form</a> takes a minute.</p>
+
+  <!--
+    EVERY QUESTION BELOW IS AN EXAMPLE. Replace them with your own.
+
+    The worker does not know or care what your fields are called: it stores
+    whatever arrives, and the admin page renders every field it finds. So you
+    can add, remove and rename questions in here freely and never touch the
+    worker. The four names it does care about:
+
+      form      which form this is
+      name      required
+      email     required, and validated
+      consent   must be "yes" or the submission is refused
+      website   the honeypot, must stay hidden and must stay empty
+      goal      optional, but if present its first line goes in the email
+
+    Keep a maxlength on everything. The worker truncates at 4000 characters a
+    field and refuses a body over 64 KB, and a form that silently loses the end
+    of someone's answer is worse than one that stops them typing.
+  -->
+  <form method="POST" action="/api/enquiry" novalidate>
+    <input type="hidden" name="form" value="intake">
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <fieldset>
+      <legend>You</legend>
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required autocomplete="name" maxlength="120">
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email" maxlength="200">
+      </div>
+
+      <!-- .pair puts two fields side by side, and stacks them under 460px. -->
+      <div class="field">
+        <div class="pair">
+          <div>
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="40">
+          </div>
+          <div>
+            <label for="age">Age</label>
+            <input type="number" id="age" name="age" min="16" max="100" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="location">Where are you based?</label>
+        <span class="hint">Town is enough.</span>
+        <input type="text" id="location" name="location" maxlength="120">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>What you want</legend>
+
+      <div class="field">
+        <label for="goal">What do you want to be different in six months?</label>
+        <span class="hint">Be as specific or as vague as you honestly are. "I don't know yet" is a real answer and a useful one.</span>
+        <textarea id="goal" name="goal" required maxlength="3000"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="why_now">Why now?</label>
+        <span class="hint">Something usually prompts people to fill a form like this in. Knowing what it was tells me more than the goal does.</span>
+        <textarea id="why_now" name="why_now" maxlength="2000"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="tried">What have you tried before, and what happened?</label>
+        <textarea id="tried" name="tried" maxlength="2000"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Where you are now</legend>
+
+      <div class="field">
+        <span class="qlabel">How would you describe your experience in a gym?</span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="experience" value="None"> None at all, and the gym is intimidating</label>
+          <label class="choice"><input type="radio" name="experience" value="Some"> I have trained before, but not recently</label>
+          <label class="choice"><input type="radio" name="experience" value="Regular"> I train regularly and want to train better</label>
+          <label class="choice"><input type="radio" name="experience" value="Experienced"> Experienced, I want refining not teaching</label>
+        </div>
+      </div>
+
+      <!-- A checkbox group. Several boxes sharing one name arrive as repeated
+           values; the worker keeps the last one. If you need all of them, give
+           each box its own name (interest_a, interest_b) or change the worker
+           to use form.getAll(). -->
+      <div class="field">
+        <span class="qlabel">What are you interested in?</span>
+        <span class="hint">Tick as many as apply.</span>
+        <div class="choices">
+          <label class="choice"><input type="checkbox" name="interest_strength" value="yes"> Getting stronger</label>
+          <label class="choice"><input type="checkbox" name="interest_composition" value="yes"> Changing how I look</label>
+          <label class="choice"><input type="checkbox" name="interest_health" value="yes"> Health, energy, feeling better day to day</label>
+          <label class="choice"><input type="checkbox" name="interest_food" value="yes"> Food and nutrition</label>
+          <label class="choice"><input type="checkbox" name="interest_confidence" value="yes"> Confidence in the gym</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="current">What does a normal week look like at the moment?</label>
+        <textarea id="current" name="current" maxlength="3000"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Anything I should know</legend>
+
+      <!-- SENSITIVE QUESTIONS.
+           If you ask about health, medical conditions, medication, disability,
+           ethnicity, religion, sexuality, trade union membership or criminal
+           records, that is special category data under UK and EU GDPR. You
+           need explicit consent for it, which is what the tick box at the end
+           is doing, and your privacy page has to say you collect it and why.
+           If you do not actually need it, delete this field. Collecting it
+           "just in case" is the thing that turns a contact form into a
+           liability. See AGENTS.md. -->
+      <div class="field">
+        <label for="constraints">Anything that limits what you can do?</label>
+        <span class="hint">Injuries, conditions, medication, pregnancy, anything a doctor or physio has told you. Leave it blank if there is nothing.</span>
+        <textarea id="constraints" name="constraints" maxlength="2000"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="anything">Anything else?</label>
+        <span class="hint">Last box. Say whatever you did not get to say above.</span>
+        <textarea id="anything" name="anything" maxlength="3000"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Practical</legend>
+
+      <div class="field">
+        <label for="start_date">When would you want to start?</label>
+        <input type="date" id="start_date" name="start_date">
+      </div>
+
+      <div class="field">
+        <label for="budget">How much are you looking for?</label>
+        <select id="budget" name="budget">
+          <option value="">Not sure yet</option>
+          <option value="One session to start">One session to start</option>
+          <option value="Once a week">Once a week</option>
+          <option value="Twice a week">Twice a week</option>
+          <option value="More than twice a week">More than twice a week</option>
+          <option value="Online programme only">Online programme only</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <span class="qlabel">In person or online</span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="mode" value="In person"> In person, {{LOCATION}}</label>
+          <label class="choice"><input type="radio" name="mode" value="Online"> Online</label>
+          <label class="choice"><input type="radio" name="mode" value="Either"> Either</label>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Finally</legend>
+      <div class="field">
+        <label class="choice"><input type="checkbox" name="consent" value="yes" required> I am happy for you to store what I have written here, including anything I have said about my health, and to reply to me about it. <a href="privacy.html">What happens to it</a>.</label>
+      </div>
+    </fieldset>
+
+    <button type="submit">Send it</button>
+    <p class="fine mt-1">It does not commit you to anything.</p>
+  </form>
+</main>
+
+<footer>
+  <span class="fine"><a href="index.html">{{SITE_NAME}}</a> &nbsp;&middot;&nbsp; <a href="privacy.html">Privacy</a></span>
+</footer>
+
+</body>
+</html>

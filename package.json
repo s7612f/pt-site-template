@@ -1,0 +1,11 @@
+{
+  "name": "{{WORKER_NAME}}",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --config site/wrangler.jsonc",
+    "deploy": "wrangler deploy --config site/wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

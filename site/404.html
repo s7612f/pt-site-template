@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Not found &mdash; {{SITE_NAME}}</title>
+<meta name="theme-color" content="#101010">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+
+<main id="content">
+  <!-- Absolute paths on this page, not relative. A 404 is served for a URL at
+       any depth, so css/site.css would resolve against /some/deep/path/. -->
+  <a href="/"><img class="mark" src="/assets/brand/wordmark.svg" alt="{{SHORT_NAME}}" width="300" height="55"></a>
+  <span class="under">Not found</span>
+  <h1>That page is not here.</h1>
+  <nav aria-label="Pages" class="mt-2">
+    <a class="row" href="/"><span class="label">Home</span><span class="meta">Start here</span></a>
+    <a class="row" href="/intake.html"><span class="label">Full intake</span><span class="meta">Long form</span></a>
+    <a class="row" href="/enquiry.html"><span class="label">Enquire</span><span class="meta">Short form</span></a>
+  </nav>
+</main>
+
+<footer>
+  <span class="fine"><a href="/">{{SITE_NAME}}</a> &nbsp;&middot;&nbsp; <a href="/privacy.html">Privacy</a></span>
+</footer>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enquire &mdash; {{SITE_NAME}}</title>
+<meta name="description" content="Short enquiry form.">
+<meta name="theme-color" content="#101010">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://{{DOMAIN}}/enquiry.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip</a>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="vig" aria-hidden="true"></div>
+
+<main id="content">
+  <a href="index.html"><img class="mark" src="assets/brand/wordmark.svg" alt="{{SHORT_NAME}}" width="300" height="55"></a>
+  <span class="under">Enquire</span>
+
+  <h1>Enquire</h1>
+  <p>A few boxes so I know who you are and what you want. I answer everything.</p>
+  <p class="fine">If you want a proper answer rather than a quick one, use the <a href="intake.html">full intake form</a> instead. It takes longer and you get a lot more back.</p>
+
+  <!--
+    The form posts urlencoded to the worker. Three things it depends on:
+
+      action="/api/enquiry"   the worker route
+      name="form"             which form this is, so the worker can tell them apart
+      novalidate              the browser's own bubbles are turned off on purpose,
+                              because the worker validates server side anyway and
+                              two sets of error messages is worse than one
+
+    Do NOT add enctype="multipart/form-data" or a file input. The worker reads
+    the body with request.text() and URLSearchParams, so a multipart body
+    arrives as gibberish and every field comes back empty. If you ever need an
+    upload, the body parsing has to change at the same time.
+
+    Every field's name is whatever you call it. The worker stores the lot
+    without needing to know your field names, so you can add and remove
+    questions here without touching the worker at all.
+  -->
+  <form method="POST" action="/api/enquiry" novalidate>
+    <input type="hidden" name="form" value="enquiry">
+
+    <!-- Honeypot. Hidden from people by CSS, filled in by bots that fill
+         everything. The worker throws away any submission that has it, and
+         shows the bot a thank you page so it learns nothing. Keep the name
+         "website" or change it in the worker too. -->
+    <div class="hp" aria-hidden="true">
+      <label for="website">Leave this empty</label>
+      <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+    </div>
+
+    <fieldset>
+      <legend>You</legend>
+
+      <div class="field">
+        <label for="name">Name</label>
+        <input type="text" id="name" name="name" required autocomplete="name" maxlength="120">
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required autocomplete="email" maxlength="200">
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone</label>
+        <span class="hint">Optional. Quicker if you would rather I called or texted.</span>
+        <input type="tel" id="phone" name="phone" autocomplete="tel" maxlength="40">
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>What you want</legend>
+
+      <div class="field">
+        <span class="qlabel">In person or online</span>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="mode" value="In person" required> In person, {{LOCATION}}</label>
+          <label class="choice"><input type="radio" name="mode" value="Online"> Online</label>
+          <label class="choice"><input type="radio" name="mode" value="Either"> Either, not sure yet</label>
+        </div>
+      </div>
+
+      <!-- Name this one "goal" if you want its first line to appear in the
+           notification email. The worker quotes answers.goal and nothing else. -->
+      <div class="field">
+        <label for="goal">What do you want to change?</label>
+        <span class="hint">Plain words are fine. Get stronger, lose weight, get back into it after a few years off, stop hurting. If you are not sure yet, say that.</span>
+        <textarea id="goal" name="goal" required maxlength="2000"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="context">What are you doing at the moment, training wise?</label>
+        <span class="hint">Nothing is a real answer.</span>
+        <textarea id="context" name="context" maxlength="2000"></textarea>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Finally</legend>
+      <!-- The worker refuses anything without consent="yes". Do not remove it
+           without also removing the check, and read the note about sensitive
+           questions in AGENTS.md before you do. -->
+      <div class="field">
+        <label class="choice"><input type="checkbox" name="consent" value="yes" required> I am happy for you to store this and reply to me. <a href="privacy.html">What happens to it</a>.</label>
+      </div>
+    </fieldset>
+
+    <button type="submit">Send</button>
+  </form>
+</main>
+
+<footer>
+  <span class="fine"><a href="index.html">{{SITE_NAME}}</a> &nbsp;&middot;&nbsp; <a href="privacy.html">Privacy</a></span>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,353 @@
+/* Archivo, self-hosted. SIL Open Font License 1.1, see fonts/OFL.txt.
+   Served from this origin so the Content-Security-Policy can stay at
+   'self' for both style-src and font-src, and so no third party sees
+   who visits this site. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+                 U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("../fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+                 U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+                 U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* --------------------------------------------------------------------
+   Palette and type. Change the four colours here and the whole site moves
+   with them: nothing below hardcodes a colour. Near-black ground, off-white
+   type, no accent colour, no chrome.
+   -------------------------------------------------------------------- */
+
+:root {
+  --black: #101010;
+  --paper: #F0EFE6;
+  --dim: rgba(240, 239, 230, .42);
+  --rule: rgba(240, 239, 230, .14);
+  --rule-strong: rgba(240, 239, 230, .3);
+  --sans: "Archivo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --measure: 34rem;
+}
+
+* { box-sizing: border-box; margin: 0; }
+/* overflow-x: clip only landed in iOS 16. Phones older than that need
+   hidden, or any wide child gives the whole page a sideways scroll. */
+html { overflow-x: hidden; background: var(--black); }
+@supports (overflow-x: clip) { html { overflow-x: clip; } }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: clamp(28px, 6vw, 56px) clamp(20px, 5vw, 32px) 72px;
+  background: var(--black);
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Film treatment. Grain and a soft vignette.
+   The grain used to be a live SVG feTurbulence filter covering 200% of the
+   viewport. On a 3x phone screen that is a filter the size of a small poster,
+   recomputed on every paint, and iOS Safari gives up on it: the page comes
+   back blank, or the tab reloads itself. It is a pre-rendered 96px tile now,
+   9 KB, which costs nothing anywhere and looks the same.
+   inset is 0, not -50%, so it cannot push the page sideways either. */
+.grain {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background-image: url("../img/grain.png");
+  background-repeat: repeat;
+  background-size: 96px 96px;
+  opacity: .05;
+  mix-blend-mode: overlay;
+}
+
+/* On touch screens, a blended fixed layer over a long scrolling page makes
+   Safari repaint the lot on every frame. Plain opacity scrolls smoothly. */
+@media (hover: none) {
+  .grain { mix-blend-mode: normal; opacity: .03; }
+}
+.vig {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(0,0,0,.55) 100%);
+}
+
+main {
+  position: relative; z-index: 2;
+  width: 100%; max-width: var(--measure);
+  margin: 0 auto;
+}
+main.wide { max-width: 44rem; }
+
+.skip {
+  position: absolute; left: -9999px;
+  background: var(--paper); color: var(--black); padding: 10px 14px;
+}
+.skip:focus { left: 8px; top: 8px; z-index: 10; }
+
+/* Wordmark. Canonical asset, never retyped in a font. */
+.mark {
+  display: block;
+  width: clamp(150px, 42vw, 200px);
+  height: auto;
+  margin: 0 auto clamp(14px, 4vw, 22px);
+}
+.under {
+  display: block;
+  margin: 0 auto clamp(34px, 8vw, 52px);
+  font-weight: 500; font-stretch: 82%;
+  font-size: .68rem; letter-spacing: .34em; text-transform: uppercase;
+  color: var(--dim); text-align: center;
+}
+
+h1 {
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  line-height: 1.05; letter-spacing: -.02em; font-weight: 700;
+  margin-bottom: 1rem;
+}
+h2 {
+  font-size: .72rem; font-weight: 700; font-stretch: 82%;
+  letter-spacing: .2em; text-transform: uppercase;
+  color: var(--dim);
+  margin: clamp(2.4rem, 6vw, 3.4rem) 0 .9rem;
+}
+p { margin-bottom: .9rem; }
+p.lede { font-size: 1.05rem; }
+a { color: var(--paper); }
+strong { font-weight: 700; }
+
+.fine {
+  font-size: .8rem; color: var(--dim);
+}
+
+/* Rows. The one repeating component on the page. */
+nav, .rows { border-top: 1px solid var(--rule); }
+.row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+  padding: 17px 4px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--paper); text-decoration: none;
+  transition: background-color .2s ease, color .2s ease, padding .2s ease;
+}
+.row .label {
+  font-weight: 700; font-stretch: 78%;
+  font-size: 1.02rem; letter-spacing: .17em; text-transform: uppercase;
+  white-space: nowrap;
+}
+.row .meta {
+  font-weight: 500; font-stretch: 82%;
+  font-size: .72rem; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--dim); text-align: right;
+  transition: color .2s ease;
+}
+a.row:hover, a.row:focus-visible {
+  background: var(--paper); color: var(--black);
+  padding-left: 14px; padding-right: 14px; outline: none;
+}
+a.row:hover .meta, a.row:focus-visible .meta { color: rgba(16,16,16,.55); }
+a.row:focus-visible { box-shadow: 0 0 0 2px var(--paper); }
+
+/* Forms. Same rule lines as the rows, no boxes, no rounding. */
+form { margin-top: 1.5rem; }
+fieldset { border: 0; padding: 0; margin: 0 0 clamp(2rem, 5vw, 3rem); }
+legend {
+  padding: 0;
+  font-weight: 700; font-stretch: 82%;
+  font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: .5rem;
+}
+.field { padding: 1rem 0; border-top: 1px solid var(--rule); }
+.field:last-child { border-bottom: 1px solid var(--rule); }
+label, .qlabel {
+  display: block;
+  font-weight: 500;
+  margin-bottom: .5rem;
+}
+.hint { display: block; font-size: .8rem; color: var(--dim); margin-bottom: .5rem; }
+
+input[type=text], input[type=email], input[type=tel], input[type=number],
+input[type=date], select, textarea {
+  width: 100%;
+  background: transparent;
+  color: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 0;
+  padding: .7rem .75rem;
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.4;
+  -webkit-appearance: none;
+  appearance: none;
+}
+textarea { min-height: 7rem; resize: vertical; }
+select {
+  background-image: linear-gradient(45deg, transparent 50%, var(--dim) 50%),
+                    linear-gradient(135deg, var(--dim) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 1.15rem, calc(100% - 12px) 1.15rem;
+  background-size: 6px 6px, 6px 6px;
+  background-repeat: no-repeat;
+}
+select option { background: var(--black); color: var(--paper); }
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--paper);
+}
+input::placeholder, textarea::placeholder { color: rgba(240,239,230,.28); }
+
+.choices { display: grid; gap: .45rem; }
+.choice {
+  display: flex; align-items: flex-start; gap: .6rem;
+  font-weight: 400; margin: 0;
+}
+.choice input { margin-top: .32rem; flex: none; accent-color: var(--paper); }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+@media (max-width: 460px) { .pair { grid-template-columns: 1fr; } }
+
+/* Honeypot. Hidden from people, visible to bots that fill everything. */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+button {
+  font-family: var(--sans);
+  font-weight: 700; font-stretch: 78%;
+  font-size: 1rem; letter-spacing: .17em; text-transform: uppercase;
+  background: var(--paper); color: var(--black);
+  border: 1px solid var(--paper); border-radius: 0;
+  padding: .95rem 1.6rem;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+button:hover, button:focus-visible { background: transparent; color: var(--paper); outline: none; }
+button[disabled] { opacity: .5; cursor: default; }
+
+.err {
+  border: 1px solid var(--paper);
+  padding: .8rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Price lines. */
+.price { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+.price .amt { font-weight: 700; white-space: nowrap; }
+
+footer {
+  position: relative; z-index: 2;
+  width: 100%; max-width: var(--measure);
+  margin: clamp(48px, 10vw, 72px) auto 0;
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  text-align: center;
+}
+.handle { display: block; width: 150px; height: auto; opacity: .3; }
+footer .fine { font-size: .65rem; letter-spacing: .2em; text-transform: uppercase; }
+footer a { color: var(--dim); }
+
+/* Admin table, only ever seen by the site owner. */
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { color: var(--dim); font-weight: 500; text-transform: uppercase; letter-spacing: .1em; font-size: .7rem; }
+pre { white-space: pre-wrap; word-break: break-word; font-size: .82rem; margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .row, button, input, select, textarea { transition: none; }
+}
+
+/* Spacing utilities. These exist because the CSP forbids inline styles,
+   which is worth keeping. */
+.mt-1 { margin-top: 1rem; }
+.mt-2 { margin-top: 2rem; }
+.tight { margin-bottom: .4rem; }
+.admin { max-width: 52rem; }
+
+
+/* Portrait.
+   Held to 300px on screen rather than let loose across the column. An image
+   stretched past its own pixel count goes soft, and soft is worse than small:
+   set max-width to no more than the file's real width.
+   The fade on the lower edge is not a filter on the photo, it is the page
+   taking over from it, so the frame does not end on a hard line. */
+.portrait {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 2.2rem 0 2.6rem;
+  border-radius: 2px;
+  /* The photo's own black sits a shade above the page's, so without this it
+     reads as a rectangle pasted on. Fading all four edges lets it sit in the
+     page instead of on it. Two gradients intersected: where the browser does
+     not support compositing they add instead, which just leaves the picture
+     whole, so this degrades to the plain image rather than to a mess. */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 70%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+          mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 14%, #000 70%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+          mask-composite: intersect;
+}
+
+
+/* Documentary shot, full column width. No mask on this one: the subject runs
+   close to the frame edges, so fading them would eat the picture. */
+.shot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2.2rem 0 .9rem;
+  border-radius: 2px;
+}
+
+
+
+/* The jump down to Start. It used to be a paragraph with an underlined link
+   in it, which sat between two bits of body copy and read as more body copy.
+   It is a row now, the same component the page already uses for everything
+   else you can click, so it is obviously an action and not prose. */
+.rows.jump {
+  margin: 2.6rem 0 3rem;
+  border-top: 1px solid var(--rule);
+}
+
+/* Anchored headings should not land under the top edge. */
+#start { scroll-margin-top: 1.5rem; }
+
+
+/* A square shot held narrower than the full column, for a picture that is
+   atmosphere rather than evidence. */
+.shot.square { max-width: 420px; margin: 2.6rem 0 2.2rem; }
+
+
+/* The two dark shots at the top, side by side as one block. Both files are
+   cropped to 4:5 before they get here, and object-fit holds that if the
+   column ever forces a different box, so the pair can never go uneven.
+   They stay side by side on a phone: stacking them would push the first
+   paragraph below the fold on a small screen. */
+.pair-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin: 2.2rem 0 2.6rem;
+}
+.pair-shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 2px;
+}
