@@ -34,6 +34,14 @@ Start by offering her the choice, in your first message, roughly like this:
   offer → **Section 2**. Do not push.
 - She starts answering in detail unprompted → you are in Section 1 already.
 
+**If she has no logo, no colours, or hates the ones she has**, that is
+`DESIGN.md`, a separate guide in this folder. It builds a palette, a wordmark,
+a favicon and a share card from a font file and three scripts in `tools/`, with
+no design software and no image generation. Do it after the copy, not before:
+the look is easier to choose once there are real words on the page. If she asks
+about the design at any point, or says "look at the design bit", read
+`DESIGN.md` and start there.
+
 Either way, do not stall. If she goes quiet halfway through the questions,
 write the site with what you have, show it to her, and get the rest from her
 reaction. A live page she can argue with beats a questionnaire she abandoned.
@@ -461,6 +469,13 @@ npx wrangler rollback --name {{WORKER_NAME}}   # previous version
 ## 14. What is in here
 
 ```
+AGENTS.md         this file: interview, then Cloudflare set-up
+DESIGN.md         palette, wordmark, favicon and share card, no design software
+tools/
+  harvest.py      pull colours and fonts out of her old site, logo or spreadsheet
+  wordmark.py     text into a logo, as real outlines
+  icons.py        favicon, touch icon and share card from the same font
+  contrast.py     prove the palette is readable
 site/
   index.html        the page
   enquiry.html      short form, 1 minute

@@ -77,6 +77,18 @@ npx wrangler deploy --config wrangler.jsonc
 
 Full detail, and the things that catch people out, in `AGENTS.md`.
 
+## No logo yet?
+
+`DESIGN.md` is a second guide for the AI. It builds a colour palette, a
+wordmark, a favicon, a phone icon and the picture that shows up when you send
+the link in WhatsApp, with no design software at all. It asks multiple choice
+questions, it starts from anything you already have (an old site, a logo, even
+a spreadsheet you colour in), and it makes the logo out of real type rather
+than generating a picture of one, so it stays sharp at any size and can be
+changed later.
+
+Say to Claude: **look at the design bit**.
+
 ## Making it yours
 
 - **Colour and type:** the top of `site/css/site.css`. Four custom properties,

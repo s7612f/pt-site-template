@@ -34,7 +34,11 @@
 :root {
   --black: #101010;
   --paper: #F0EFE6;
-  --dim: rgba(240, 239, 230, .42);
+  /* Secondary text. .52, not .42: at .42 this sits at a 3.7 contrast ratio
+     against the ground, under the 4.5 that small text needs, and it vanishes
+     on a phone in daylight. Run tools/contrast.py after changing any of
+     these four. */
+  --dim: rgba(240, 239, 230, .52);
   --rule: rgba(240, 239, 230, .14);
   --rule-strong: rgba(240, 239, 230, .3);
   --sans: "Archivo", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
