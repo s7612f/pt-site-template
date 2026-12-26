@@ -26,7 +26,12 @@ still work in five years.
 
 ## How to set it up
 
-Download or clone this repository, open it with Claude Code, and say:
+```bash
+git clone https://github.com/s7612f/pt-site-template.git
+cd pt-site-template
+```
+
+Then open the folder with Claude Code and say:
 
 > Read AGENTS.md and set this up for my PT site. My domain is `example.com`.
 
