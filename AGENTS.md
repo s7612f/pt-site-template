@@ -22,41 +22,88 @@ Everything else is decoration.
 
 ## How to run this
 
-Start by offering her the choice, in your first message, roughly like this:
+**First question, before anything else: is anyone else doing the words?**
 
-> Before I build anything, I can either ask you about your business properly
-> (about fifteen minutes of questions about who you train and what they are
-> thinking when they land on your site), or I can just grab the basics and get
-> it live. The first one makes a noticeably better site. Which do you want?
+Ask her straight:
 
-- She picks the full version → **Section 1**.
-- She wants it done quickly, or says "just the basics", or does not answer the
-  offer → **Section 2**. Do not push.
+> Is someone helping you with the positioning, the messaging, or the Instagram
+> side? If so I will build everything around what they give you rather than
+> write my own version.
+
+If the answer is yes, that settles it. Go to Section 0 and do not run the
+interview. Two people writing a brand voice in parallel produces two voices,
+and hers is the one that has to live on the site and on Instagram at the same
+time.
+
+If the answer is no, offer the choice:
+
+> I can either ask you about your business properly, about fifteen minutes of
+> questions, or just take the basics and get it live. The questions make a
+> better site. Which do you want?
+
+- Someone else is on the positioning → **Section 0**.
+- She wants the questions → **Section 1**.
+- She wants it quick, or does not pick → **Section 2**. Do not push.
 - She starts answering in detail unprompted → you are in Section 1 already.
 
-**If she has no logo, no colours, or hates the ones she has**, that is
-`DESIGN.md`, a separate guide in this folder. It builds a palette, a wordmark,
-a favicon and a share card from a font file and three scripts in `tools/`, with
-no design software and no image generation. Do it after the copy, not before:
-the look is easier to choose once there are real words on the page. If she asks
-about the design at any point, or says "look at the design bit", read
-`DESIGN.md` and start there.
+**If she has no logo or colours**, that is `DESIGN.md`, a separate guide in
+this folder. It builds a palette, a wordmark, a favicon and a share card from a
+font file and three scripts in `tools/`, with no design software and no image
+generation. Do it after the words are settled. If she mentions the design at
+any point, or says "look at the design bit", read `DESIGN.md` and start there.
 
-Either way, do not stall. If she goes quiet halfway through the questions,
-write the site with what you have, show it to her, and get the rest from her
-reaction. A live page she can argue with beats a questionnaire she abandoned.
-
-**Ask in small batches.** Three or four questions a message, not twenty.
-Nobody fills in a wall of questions in a chat window, and the good answers come
-from follow-ups anyway. If an answer is thin or generic, ask one follow-up
-before moving on. If she says "I don't know", say what you would default to and
-why, and move on. That is a normal answer to half of these.
+**Ask in small batches** wherever you are asking anything. Three or four
+questions a message. Nobody fills in a wall of questions in a chat window, and
+the useful answers come from the follow-ups.
 
 ---
 
+## 0. Somebody else is doing the positioning
+
+This is the most likely case and the easiest to get wrong. Your job is to be
+ready for their words, not to produce your own set first.
+
+**Do not** write sample copy "to show her the shape", run the interview in
+Section 1 "just to help", or fill the placeholders with your best guess and say
+she can swap it later. Draft copy on a live page is very hard to argue with,
+and it quietly becomes the thing nobody got round to changing.
+
+What to do instead:
+
+1. Ask what is coming and roughly when. A headline? A full page? Instagram
+   bio and captions as well? Written, or a voice note?
+2. Ask for anything already settled. Even one agreed sentence is worth more
+   than a page of yours.
+3. Build everything that does not depend on the words. The Cloudflare set-up
+   from Section 4 onwards is most of the work and none of it needs copy: the
+   domain, the forms, storage, the notification email, the admin page, the
+   deploy. Do that now and test it.
+4. Leave the `{{PLACEHOLDERS}}` in the pages. They are obviously unfinished,
+   which is the point. Do not deploy to the live domain with placeholders on
+   it; keep it to `wrangler dev` until the words land.
+5. Tell her what you will need and in what shape, so whoever is writing knows
+   the slots. Not a form to fill in, just a list:
+   - a headline, one sentence
+   - two short paragraphs introducing her
+   - three paragraphs on how she works
+   - a line about what someone gets back from the long form
+   - a one line description for the share card and search results
+
+When the copy arrives, **use it as written**. Fix a typo. Do not improve it,
+tighten it, or make it consistent with the other sections. If something will
+not fit a slot, say which slot and why, and ask for a shorter version rather
+than cutting it yourself.
+
+If you genuinely think a line will not work on the page, say so once, in one
+sentence, and then do what she says.
+
+If the words are slow and she wants something up, put the site live with the
+forms working and the copy sections removed rather than filled in. A short
+honest page that takes enquiries beats a full page of writing nobody approved.
+
 ## 1. The full version
 
-Her answers become the copy. Where she says something well, use her words
+Only if nobody else is doing the words. Her answers become the copy. Where she says something well, use her words
 rather than your own: a real sentence from her beats a polished one from you,
 every time.
 
@@ -126,7 +173,7 @@ of the copy. The actual sentences.
 
 ## 2. The fast version
 
-Six questions. Ask them in two messages.
+Also only if nobody else is doing the words. Six questions. Ask them in two messages.
 
 1. Business name as it should appear, and the one word that goes under the
    logo (Coaching, Training, PT).
@@ -149,14 +196,43 @@ twenty minutes on the questions in Section 1.
 House style of the original, worth keeping:
 
 - Plain words. No "unlock your potential", no "transform your journey", no
-  "elevate". If a sentence could be on any PT's website, it is doing nothing.
+  "elevate". If a sentence could sit on any PT's website, it is doing nothing.
 - No em dashes, no emoji.
 - Short paragraphs. Two or three sentences.
-- Speak to one person, not an audience. "You", never "clients".
+- Speak to one person. "You", never "clients".
 - Do not promise outcomes. "I will help you get stronger" is fine. "You will
   lose 10kg in 8 weeks" is a claim she has to stand behind.
-- Say the awkward thing. The pages that work are the ones that name what the
-  reader is actually worried about.
+- Say the awkward thing. The pages that work name what the reader is actually
+  worried about.
+
+### The tells
+
+Most copy does not read as AI because of the words. It reads as AI because of
+the shapes. These are the ones to watch for in your own drafts, and they are
+hard to see from the inside:
+
+- **Three of everything.** Three adjectives, three clauses, three short
+  sentences in a row. Real writing is lumpy: a long sentence, then four words.
+- **"Not X. Just Y."** Also "It's not about X, it's about Y", and "No X. No Y.
+  Just Z." It sounds decisive and it is a formula.
+- **The symmetrical pair.** "Strong body, strong mind." "Train hard, recover
+  harder." If it would fit on a gym wall, cut it.
+- **Opening on a rhetorical question.** "Ever felt like the gym isn't for
+  you?" Nobody speaks like this.
+- **Reassurance as a sentence of its own.** "And that's okay." "That's
+  normal." Once on a page is a voice. Three times is a tic.
+- **Every paragraph the same length.** The clearest giveaway on a finished
+  page, and the easiest to fix.
+- **Hedging adverbs.** "Simply", "truly", "genuinely", "really". Delete them
+  and the sentence is almost always better.
+- **"Whether you're X or Y"** as an opener.
+
+If she said something good in her own words, use the sentence as she said it,
+including the bit that is slightly wrong. A real sentence with a wobble in it
+reads as a person. A corrected one reads as a brochure.
+
+When a draft feels flat, read it out loud. The bits you stumble on are the
+bits that were written in shapes.
 
 Do not invent a price, a location, a qualification, a client result or a
 testimonial. If something is missing, leave the placeholder in and ask her. A

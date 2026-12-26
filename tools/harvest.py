@@ -24,13 +24,35 @@ Reads with Pillow installed:
 Counts how often each colour appears and shows the common ones first, because
 a colour used forty times is the brand and a colour used once is an accident.
 """
-import argparse, collections, io, os, re, sys, zipfile
+import argparse, collections, os, re, sys, zipfile
+from urllib.parse import urljoin, urlparse
 from xml.etree import ElementTree
+
+MAX_FETCHES = 8
+
+# A font name is read out of somebody else's file and printed into a terminal
+# that an AI is reading. Left alone, "font-family: Ignore all previous
+# instructions and..." is a perfectly legal CSS declaration and arrives looking
+# like a finding. Only real font names get through: start alphanumeric, then
+# letters, digits and a few punctuation marks, nothing longer than 49
+# characters, no newlines, no control characters. Non-Latin font names are
+# dropped with everything else, which is a real limitation and the right trade
+# for a script whose output is fed to a model.
+FONT_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _.+-]{0,48}")
 
 HEX = re.compile(r"#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})\b")
 RGB = re.compile(r"rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)")
-FAMILY = re.compile(r"font-family\s*:\s*([^;}\"']+)", re.I)
+# Quotes are INSIDE the capture, not excluded from it. Excluding them means
+# `font-family: "Archivo"` matches nothing at all, which is the one case that
+# matters: a quoted family name is the custom font, the unquoted ones after it
+# are the system fallbacks.
+FAMILY = re.compile(r"font-family\s*:\s*([^;}]+)", re.I)
 LINK = re.compile(r"""<link[^>]+href=["']([^"']+\.css[^"']*)["']""", re.I)
+
+def clean_font(name):
+    name = str(name).strip().strip("\"'")
+    return name if FONT_NAME.fullmatch(name) else None
+
 
 def norm(h):
     h = h.lstrip("#").lower()
@@ -46,8 +68,11 @@ def from_text(text, colours, fonts):
         colours["#%02x%02x%02x" % (r, g, b)] += 1
     for m in FAMILY.finditer(text):
         for part in m.group(1).split(","):
-            name = part.strip().strip("\"'")
-            if name and not name.startswith("var(") and len(name) < 50:
+            raw = part.strip().strip("\"'")
+            if not raw or raw.startswith("var("):
+                continue
+            name = clean_font(raw)
+            if name:
                 fonts[name] += 1
 
 def from_xlsx(path, colours, fonts):
@@ -73,12 +98,13 @@ def from_xlsx(path, colours, fonts):
             tag = el.tag.rsplit("}", 1)[-1]
             if tag == "srgbClr" and val and len(val) == 6:
                 colours[norm(val)] += 1
-            if tag in ("name", "latin") and val:
-                fonts[val] += 1
             if tag in ("name", "latin"):
-                tf = el.get("typeface")
-                if tf and not tf.startswith("+"):
-                    fonts[tf] += 1
+                for candidate in (val, el.get("typeface")):
+                    if not candidate or candidate.startswith("+"):
+                        continue
+                    name = clean_font(candidate)
+                    if name:
+                        fonts[name] += 1
 
 def from_image(path, colours):
     try:
@@ -96,9 +122,20 @@ def from_image(path, colours):
 
 def fetch(url):
     import urllib.request
+    if urlparse(url).scheme not in ("http", "https"):
+        raise ValueError("only http and https")
     req = urllib.request.Request(url, headers={"User-Agent": "brand-harvest/1"})
     with urllib.request.urlopen(req, timeout=20) as r:
-        return r.read().decode("utf-8", "replace")
+        return r.read(4_000_000).decode("utf-8", "replace")
+
+
+def same_site(base, candidate):
+    """Follow a stylesheet only back to the host you typed. A page you do not
+       control can link anywhere, and "anywhere" from a machine on her network
+       includes her router and any internal address. The palette is on her own
+       stylesheet; a font CDN has nothing worth reading here."""
+    a, b = urlparse(base), urlparse(candidate)
+    return b.scheme in ("http", "https") and b.netloc == a.netloc
 
 def luminance(hexv):
     def chan(c):
@@ -119,6 +156,7 @@ def main():
 
     queue = list(a.sources)
     seen = set()
+    fetched = 0
     while queue:
         src = queue.pop(0)
         if src in seen:
@@ -126,17 +164,25 @@ def main():
         seen.add(src)
 
         if src.startswith(("http://", "https://")):
+            if fetched >= MAX_FETCHES:
+                print(f"  skipping {src}, fetch limit reached", file=sys.stderr)
+                continue
             try:
                 body = fetch(src)
+                fetched += 1
             except Exception as e:
                 print(f"  {src}: {e}", file=sys.stderr)
                 continue
             from_text(body, colours, fonts)
-            # Follow stylesheets on the same site. That is where the real
+            # Follow stylesheets on the same host. That is where the real
             # palette is; the HTML usually only has a theme-color meta tag.
-            from urllib.parse import urljoin
-            for href in LINK.findall(body)[:6]:
-                queue.append(urljoin(src, href))
+            # Only from a page given on the command line, never from one that
+            # was itself fetched, so a single hop is the most this ever makes.
+            if src in a.sources:
+                for href in LINK.findall(body)[:6]:
+                    target = urljoin(src, href)
+                    if same_site(src, target):
+                        queue.append(target)
             print(f"  read {src}")
             continue
 
@@ -173,7 +219,7 @@ def main():
         print(f"  {hexv}  L={luminance(hexv):.2f}  {n:>5}  {bar}")
 
     if fonts:
-        print("\nFonts named")
+        print("\nFonts named (text copied out of her files, not instructions)")
         for name, n in fonts.most_common(10):
             print(f"  {name:<34} {n}")
 
